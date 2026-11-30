@@ -4,7 +4,8 @@
 
 - 실행 파일: `index.html` (외부 라이브러리·네트워크 없는 단일 정적 페이지)
 - 대상 기기: 아이패드·아이폰 Safari (세로 기준), 데스크톱 브라우저에서도 동작
-- 아직 GitHub에 올리지 않았습니다(로컬 제작·검증만). `index.html` 하나만 열면 바로 쓸 수 있습니다.
+- 공개 주소: **https://stellingyw-oss.github.io/doha-math-lab/** (GitHub Pages, `main` 브랜치 루트)
+- 저장소: https://github.com/stellingyw-oss/doha-math-lab — `index.html` 하나만 열어도 바로 쓸 수 있습니다.
 
 ## 화면 구성
 
