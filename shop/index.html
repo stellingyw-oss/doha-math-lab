@@ -1,0 +1,105 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>냠냠 수학 가게</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<style>
+/* 한 열: 단계 지도 → 사장님 말풍선 → 주방(조작) → 정답 */
+:root{--bg:#fff1f4;--fg:#3b2340;--card:#fff;--soft:#ffe3ea;--line:#f3bccb;--pop:#d9366f;--popfg:#fff;--yes:#bdf0cf;--no:#ffd6c2;--gold:#ffd84d;--mint:#a8ead9;--ink:#3b2340}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#241a2e;--fg:#fff0f5;--card:#33253f;--soft:#45304f;--line:#6b4a72;--pop:#ff7fab;--popfg:#2b0c1a;--yes:#235c42;--no:#6b3a2a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#241a2e;--fg:#fff0f5;--card:#33253f;--soft:#45304f;--line:#6b4a72;--pop:#ff7fab;--popfg:#2b0c1a;--yes:#235c42;--no:#6b3a2a;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:"Jua",system-ui,sans-serif;font-size:18px;word-break:keep-all;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:560px;margin:0 auto;padding-block:16px;text-align:center;display:grid;gap:12px}
+h1{margin:0;font-size:30px;color:var(--pop)}p{margin:4px 0}
+#map{display:flex;justify-content:space-between;gap:6px}
+#map span{flex:1;min-width:0;background:var(--card);border:3px solid var(--line);border-radius:16px;padding:6px 0;font-size:24px;opacity:.45}
+#map .on{opacity:1;border-color:var(--pop);transform:translateY(-3px)}#map .did{opacity:1;background:var(--yes)}
+.talk{display:flex;gap:10px;align-items:center;text-align:left}
+.face{font-size:46px}.bubble{flex:1;min-width:0;background:var(--card);border-radius:20px;padding:12px 14px;box-shadow:0 4px 0 var(--line)}
+.kitchen{background:var(--card);border-radius:26px;padding:14px;box-shadow:0 6px 0 var(--line)}
+.q{font-size:21px;line-height:1.45}
+.plates{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.plate{background:var(--soft);border-radius:50px;padding:10px 12px;min-width:64px;max-width:160px;line-height:1.35;animation:pop .25s}
+.left{background:var(--no);border-radius:14px;padding:6px 10px}.good{background:var(--yes);border-radius:14px;padding:6px 10px}
+.btn{font:inherit;border:0;border-radius:18px;padding:12px 18px;min-height:50px;background:var(--soft);color:var(--fg);box-shadow:0 4px 0 var(--line);cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:none}.btn:focus-visible,input:focus-visible{outline:3px solid var(--pop)}
+.main{background:var(--pop);color:var(--popfg);font-size:21px;width:100%}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:8px 0}
+.num{font-size:34px;min-width:64px}
+.bag{display:inline-block;border:2px dashed var(--line);border-radius:12px;padding:3px 6px;margin:3px;animation:pop .25s}
+.tray{background:var(--soft);border-radius:18px;padding:10px;margin:8px 0}
+.blk{font:inherit;font-size:24px;width:54px;height:54px;border-radius:50%;border:0;color:var(--ink);background:var(--mint);cursor:pointer}
+.blk.gold{background:var(--gold);cursor:default}.blk.sel{outline:4px solid var(--pop)}
+input{font:inherit;font-size:24px;width:100px;text-align:center;padding:8px;border-radius:16px;border:3px solid var(--line);background:var(--card);color:var(--fg)}
+#msg{font-size:23px;min-height:1.5em}
+.conf{position:fixed;top:0;font-size:28px;pointer-events:none;animation:fall 1.6s ease-in forwards}
+@keyframes pop{from{transform:scale(.4)}}@keyframes fall{to{transform:translateY(100vh) rotate(360deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.conf{display:none}}
+</style>
+<main>
+<h1>냠냠 수학 가게</h1>
+<div id="map"></div>
+<div class="talk"><span class="face">🧑‍🍳</span><div class="bubble" id="idea"></div></div>
+<p id="stars"></p>
+<div class="kitchen"><p class="q" id="q"></p><div id="play"></div></div>
+<p id="msg" role="status"></p>
+<button class="btn main" id="go" type="button"></button>
+<div><button class="btn" id="reset" type="button">처음부터</button></div>
+</main>
+<script>
+const $=id=>document.getElementById(id), rnd=a=>a[Math.floor(Math.random()*a.length)];
+const gcd=(a,b)=>b?gcd(b,a%b):a, lcm=(a,b)=>a*b/gcd(a,b);
+const primes=n=>{const r=[];for(let p=2;n>1;p++)while(n%p===0){r.push(p);n/=p}return r};
+const ICON=['🍪','🍓','🌭','🍩','👑'];
+const IDEA=['<b>약수</b>는 남김없이 똑같이 나눌 수 있는 수!<br>접시 수를 눌러 직접 나눠 봐요.','<b>공약수</b>는 둘 다 나눌 수 있는 수.<br>그중 <b>가장 큰 것</b>이 최대공약수!','<b>공배수</b>는 둘 다에서 나오는 수.<br><b>처음 만나는 것</b>이 최소공배수!','같은 블록을 눌러 <b>짝</b>지어요.<br>짝꿍끼리 곱하면 <b>최대</b>, 전부(짝은 한 번) 곱하면 <b>최소</b>!','<b>똑같이 나누기</b> → 최대공약수<br><b>다시 함께 만나기</b> → 최소공배수'];
+const G=[[12,18],[8,12],[10,15],[12,16],[9,15],[14,21],[16,24],[18,24]], L=[[4,6],[3,5],[6,8],[2,7],[4,10],[6,9],[3,4],[8,12]];
+let lv=0,star=0,P,done=false,last='';
+try{const d=JSON.parse(localStorage.getItem('yum')||'null');if(d&&d.lv>=0&&d.lv<5){lv=d.lv|0;star=(d.star|0)%3}}catch{}
+const save=()=>{try{localStorage.setItem('yum',JSON.stringify({lv,star}))}catch{}};
+const say=t=>$('msg').textContent=t;
+function hud(shown=star){$('map').innerHTML=ICON.map((e,i)=>`<span class="${i<lv?'did':i===lv?'on':''}" aria-label="${i+1}단계">${e}</span>`).join('');$('stars').textContent=`${lv+1}단계 ${'⭐'.repeat(shown)}${'☆'.repeat(3-shown)}`}
+function plates(k,items){const left=items.map(([e,n])=>e.repeat(n%k)).join('');return `<div class="plates">${Array.from({length:k},()=>`<span class="plate">${items.map(([e,n])=>e.repeat(Math.floor(n/k))).join('<br>')}</span>`).join('')}</div><p class="${left?'left':'good'}">${left?'남았어요 '+left:'남김없이 딱! ✅'}</p>`}
+function make(){
+ if(lv===0){const n=rnd([6,8,10,12,15,16,18]);return {n,q:`쿠키 ${n}개!<br>남김없이 나눠지는 접시 수를 <b>모두</b> 찾아요`,found:new Set(),all:Array.from({length:n},(_,i)=>i+1).filter(i=>n%i===0)}}
+ if(lv===1){const [a,b]=rnd(G);return {a,b,k:1,q:`🍓 ${a}개, 🍫 ${b}개를 똑같이 담아요.<br>접시를 <b>가장 많이</b> 쓰려면?`}}
+ if(lv===2){const [a,b]=rnd(L);return {a,b,x:0,y:0,q:`빵은 ${a}개씩, 소시지는 ${b}개씩 한 봉지.<br><b>가장 적게</b> 사서 개수를 똑같이!`}}
+ if(lv===3){const [a,b]=rnd(G);return {a,b,A:primes(a),B:primes(b),S:[],sel:null,q:`🍩 ${a} 와 🧁 ${b}<br>같은 블록끼리 짝지어요`}}
+ const g=Math.random()<.5,[a,b]=rnd(g?G:L);return {a,b,kind:g?'g':'l',pick:'',ans:g?gcd(a,b):lcm(a,b),q:g?`젤리 ${a}개와 사탕 ${b}개를 친구들에게 남김없이 똑같이 줘요. <b>최대</b> 몇 명?`:`🍕 트럭은 ${a}일마다, 🍦 트럭은 ${b}일마다 와요. 오늘 같이 왔다면 <b>다음에 같이</b> 오는 건 며칠 뒤?`}}
+function draw(){const p=$('play');
+ if(lv===0){p.innerHTML=`<div id="out"><p>${'🍪'.repeat(P.n)}</p></div><div class="row">${Array.from({length:P.n},(_,i)=>`<button type="button" class="btn" data-k="${i+1}" style="${P.found.has(i+1)?'background:var(--yes)':''}">${i+1}</button>`).join('')}</div><p>찾은 약수: <b>${[...P.found].sort((a,b)=>a-b).join(', ')||'아직 없음'}</b> (${P.found.size}/${P.all.length})</p>`}
+ if(lv===1){p.innerHTML=`<div class="row"><button type="button" class="btn" data-d="-1" aria-label="접시 빼기">−</button><span class="num">${P.k}</span><button type="button" class="btn" data-d="1" aria-label="접시 더하기">＋</button></div><p>접시 ${P.k}개</p>${plates(P.k,[['🍓',P.a],['🍫',P.b]])}`}
+ if(lv===2){const tray=(e,size,c,key)=>`<div class="tray"><p>${e} <b>${size*c}개</b></p><div>${Array.from({length:c},()=>`<span class="bag">${e}×${size}</span>`).join('')}</div><button type="button" class="btn" data-add="${key}">${e} 한 봉지 담기</button></div>`;
+  p.innerHTML=tray('🍞',P.a,P.x,'x')+tray('🌭',P.b,P.y,'y')+'<button type="button" class="btn" data-add="0">다시 담기</button>'}
+ if(lv===3){const row=(k,t)=>`<div class="tray"><p>${t}</p><div class="row">${P[k].map((v,i)=>`<button type="button" class="blk${P.sel&&P.sel[0]===k&&P.sel[1]===i?' sel':''}" data-s="${k}" data-i="${i}">${v}</button>`).join('')||'남은 블록 없음'}</div></div>`;
+  const paired=!P.A.some(v=>P.B.includes(v));
+  p.innerHTML=row('A',`🍩 ${P.a}`)+`<div class="row">짝꿍 ${P.S.map(v=>`<span class="blk gold" style="display:inline-grid;place-items:center">${v}</span>`).join('')||'아직 없음'}</div>`+row('B',`🧁 ${P.b}`)+(paired?'<div class="row"><label>최대공약수 <input id="g" inputmode="numeric"></label><label>최소공배수 <input id="l" inputmode="numeric"></label></div>':'')}
+ if(lv===4){p.innerHTML=`<p>① 어떤 걸 써야 할까요?</p><div class="row">${[['g','최대공약수'],['l','최소공배수']].map(([k,t])=>`<button type="button" class="btn" data-pick="${k}" style="${P.pick===k?'background:var(--yes)':''}">${t}</button>`).join('')}</div>${P.pick===P.kind?'<p>② 답은?</p><input id="x" inputmode="numeric" aria-label="답">':''}`}}
+$('play').onclick=e=>{const t=e.target.closest('button');if(!t||done)return;const d=t.dataset;
+ if(d.k){const k=+d.k,ok=P.n%k===0;if(ok)P.found.add(k);draw();$('out').innerHTML=plates(k,[['🍪',P.n]]);say(ok?`${k}은(는) 약수! 😋`:`${k}은(는) 약수가 아니에요`)}
+ if(d.d){P.k=Math.max(1,Math.min(Math.min(P.a,P.b),P.k+ +d.d));say('');draw()}
+ if(d.add){if(d.add==='0')P.x=P.y=0;else if(P[d.add]*(d.add==='x'?P.a:P.b)<48)P[d.add]++;const X=P.x*P.a,Y=P.y*P.b;draw();say(X&&X===Y?'개수가 똑같아졌어요! 🤩':X<Y?'빵이 모자라요':Y<X?'소시지가 모자라요':'')}
+ if(d.s){const k=d.s,i=+d.i;if(!P.sel||P.sel[0]===k){P.sel=[k,i];say('다른 쪽에서 같은 숫자!')}else{const [o,j]=P.sel;if(P[o][j]===P[k][i]){P.S.push(P[k][i]);P[k].splice(i,1);P[o].splice(j,1);say('짝꿍 발견! 💛')}else say('숫자가 달라요');P.sel=null}draw()}
+ if(d.pick){P.pick=d.pick;say(d.pick===P.kind?'좋아요! 이제 계산해요':'문제를 다시 읽어 봐요. 나누기일까, 함께 만나기일까?');draw()}};
+function check(){
+ if(lv===0)return P.found.size===P.all.length||`아직 ${P.all.length-P.found.size}개 더 숨어 있어요`;
+ if(lv===1){const g=gcd(P.a,P.b);return P.k===g||((P.a%P.k||P.b%P.k)?'남는 간식이 있어요':'딱 나눠져요! 그런데 접시를 더 쓸 수 있어요')}
+ if(lv===2){const X=P.x*P.a,Y=P.y*P.b;return !X||X!==Y?'두 개수를 똑같이 맞춰요':X===lcm(P.a,P.b)||'똑같지만 더 적게 살 수 있어요'}
+ if(lv===3){if(!$('g'))return'아직 짝이 남았어요';const g=gcd(P.a,P.b);return +$('g').value!==g?'최대공약수는 노란 짝꿍끼리 곱해요':+$('l').value===lcm(P.a,P.b)||'최소공배수는 짝꿍 × 남은 블록 전부!'}
+ return !$('x')?'먼저 방법을 골라요':+$('x').value===P.ans||(P.kind==='g'?'두 수를 모두 나누는 가장 큰 수를 찾아요':'두 수의 배수를 차례로 써 봐요')}
+function why(){const g=P.a&&gcd(P.a,P.b),l=P.a&&lcm(P.a,P.b);
+ if(lv===0)return`${P.n}의 약수는 ${P.all.join(', ')}`;
+ if(lv===1)return`${P.a}와 ${P.b}의 최대공약수는 ${g}`;
+ if(lv===2)return`${P.a}와 ${P.b}의 최소공배수는 ${l}`;
+ if(lv===3)return`최대공약수 ${g}, 최소공배수 ${l}`;
+ return`답은 ${P.ans}`}
+function party(){for(let i=0;i<18;i++){const s=document.createElement('span');s.className='conf';s.textContent=rnd(['🍬','🍓','🍪','⭐','🍩']);s.style.left=Math.random()*92+'vw';s.style.animationDelay=Math.random()*.4+'s';document.body.append(s);setTimeout(()=>s.remove(),2200)}}
+function load(){do{P=make()}while(P.q===last);last=P.q;done=false;hud();$('idea').innerHTML=IDEA[lv];$('q').innerHTML=P.q;say('');$('go').textContent='주문 완료!';draw()}
+$('go').onclick=()=>{if(done)return load();const r=check();if(r!==true)return say(r);done=true;const note=why();star++;
+ if(star<3){hud();say(`딩동댕! ${note}`);$('go').textContent='다음 손님 →'}
+ else{hud(3);party();star=0;if(lv<4){say(`레벨업! ${note}`);lv++;$('go').textContent='새 단계 열기 →'}else{say(`👑 수학 가게 사장님 완성! ${note}`);$('go').textContent='사장님 시험 또 보기'}}
+ save()};
+$('play').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')$('go').click()};
+$('reset').onclick=()=>{lv=0;star=0;save();load()};
+load();
+</script>
+
+</body></html>
