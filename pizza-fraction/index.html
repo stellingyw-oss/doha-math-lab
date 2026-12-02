@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff1f4">
+<title>피자 분수 가게 · 도하의 수학 실험실</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #3b2340;
+    --pink: #a71951;
+    --line: #f3bccb;
+    --mint: #d9f8e8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(ellipse at top, #fff8de, transparent 460px), #fff1f4;
+    color: var(--ink);
+    font: 700 16px/1.45 system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
+    word-break: keep-all;
+  }
+  main {
+    max-width: 520px;
+    margin: auto;
+    padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+      max(22px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  }
+  h1, h2, p { margin: 0; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  h1 { color: var(--pink); font-size: clamp(20px, 6vw, 30px); }
+  a, button { touch-action: manipulation; }
+  a:focus-visible, button:focus-visible, h2:focus-visible {
+    outline: 3px solid #603579;
+    outline-offset: 3px;
+  }
+  .home {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 16px;
+    background: white;
+    color: var(--pink);
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+  .card {
+    margin-top: 12px;
+    padding: clamp(12px, 4vw, 20px);
+    background: #fff;
+    border: 2px solid #f9d8e1;
+    border-radius: 26px;
+    box-shadow: 0 5px 0 var(--line);
+  }
+  .hud { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+  .hud strong { color: var(--pink); }
+  progress {
+    display: block;
+    width: 100%;
+    height: 10px;
+    margin-top: 8px;
+    border: 0;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #f8e5ec;
+    accent-color: var(--pink);
+  }
+  progress::-webkit-progress-bar { background: #f8e5ec; }
+  progress::-webkit-progress-value { background: #cb3872; border-radius: 10px; }
+  progress::-moz-progress-bar { background: #cb3872; border-radius: 10px; }
+  .order { background: #fff1cd; border-radius: 18px; padding: 11px 8px; text-align: center; }
+  .order h2 { font-size: clamp(19px, 5.6vw, 26px); }
+  .fraction {
+    display: inline-grid;
+    vertical-align: middle;
+    text-align: center;
+    line-height: 1.05;
+    margin-right: 4px;
+    color: var(--pink);
+  }
+  .fraction span { padding: 2px 6px; }
+  .fraction span:first-child { border-bottom: 2px solid currentColor; }
+  #whole { margin-top: 6px; }
+  .tray {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin: 12px 0 8px;
+    padding: 9px;
+    border-radius: 20px;
+    background: #ffeaf0;
+  }
+  button { font: inherit; cursor: pointer; }
+  .slice {
+    position: relative;
+    min-height: 62px;
+    padding: 4px 0;
+    border: 2px solid #f1c38d;
+    border-radius: 14px;
+    background: #fff9e9;
+    box-shadow: 0 3px 0 #efcfac;
+    font-size: clamp(24px, 8vw, 39px);
+    line-height: 1;
+  }
+  .slice[aria-pressed="true"] {
+    background: var(--mint);
+    border-color: #247456;
+    box-shadow: 0 3px 0 #93cdb5;
+  }
+  .slice[aria-pressed="true"]::after {
+    content: "✓" / "";
+    position: absolute;
+    top: 2px;
+    right: 3px;
+    color: white;
+    background: #247456;
+    border-radius: 50%;
+    font: 800 13px/18px system-ui;
+    width: 18px;
+  }
+  .slice:disabled { cursor: default; }
+  #selection, #feedback { text-align: center; }
+  #feedback { min-height: 3.1em; margin-top: 6px; color: #8e294b; }
+  #feedback.good { color: #176046; }
+  .action {
+    width: 100%;
+    min-height: 56px;
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 18px;
+    background: #ad2057;
+    color: white;
+    box-shadow: 0 4px 0 #7d1641;
+    font-size: 20px;
+  }
+  .action:active, .slice:not(:disabled):active { transform: translateY(2px); }
+  .tip { margin-top: 9px; font-size: 14px; text-align: center; }
+  .result { text-align: center; }
+  .result p { margin: 10px 0; }
+  .trophy { font-size: 68px; }
+  .confetti {
+    position: fixed;
+    top: -24px;
+    z-index: 2;
+    width: 10px;
+    height: 16px;
+    border-radius: 4px;
+    pointer-events: none;
+    animation: fall 1.55s ease-in both;
+  }
+  @keyframes fall { to { transform: translateY(105vh) rotate(560deg); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .confetti { display: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>🍕 피자 분수 가게</h1>
+    <a class="home" href="../">← 홈</a>
+  </header>
+
+  <section class="card" aria-label="게임 기록">
+    <div class="hud">
+      <span id="stage"></span>
+      <strong>⭐ <span id="score">0</span>점</strong>
+      <strong>🔥 <span id="combo">0</span> 콤보</strong>
+    </div>
+    <progress id="progress" aria-label="완료한 주문 수" value="0" max="10"></progress>
+  </section>
+
+  <section class="card" id="game" aria-labelledby="order-title">
+    <div class="order">
+      <h2 id="order-title" tabindex="-1">
+        <span class="fraction" id="fraction" role="img" aria-label="4분의 3">
+          <span id="numerator" aria-hidden="true">3</span>
+          <span id="denominator" aria-hidden="true">4</span>
+        </span>만큼 피자를 골라요!
+      </h2>
+      <p id="whole"></p>
+    </div>
+    <div class="tray" id="tray" role="group" aria-label="피자 조각"></div>
+    <p id="selection" aria-live="polite"></p>
+    <p id="feedback" role="status"></p>
+    <button class="action" id="submit" type="button">주문 확인</button>
+    <p class="tip">첫 시도에 연속으로 맞히면 보너스 점수를 받아요.</p>
+  </section>
+
+  <section class="card result" id="result" aria-labelledby="result-title" hidden>
+    <div class="trophy" aria-hidden="true">🏆</div>
+    <h2 id="result-title" tabindex="-1">피자 분수 셰프 탄생!</h2>
+    <p>주문 10개를 모두 완성했어요.</p>
+    <p id="summary"></p>
+    <button class="action" id="restart" type="button">한 판 더!</button>
+  </section>
+  <div id="celebration" aria-hidden="true"></div>
+</main>
+
+<script>
+  const questions = [[3, 4], [1, 2], [2, 3], [1, 4], [2, 5],
+    [4, 5], [5, 6], [3, 7], [5, 8], [7, 8]];
+  const byId = id => document.getElementById(id);
+  const tray = byId('tray');
+  const submit = byId('submit');
+  const feedback = byId('feedback');
+  const celebration = byId('celebration');
+  let stage, score, combo, bestCombo, selected, missed, solved;
+
+  function updateHud() {
+    byId('stage').textContent = `주문 ${stage + 1} / ${questions.length}`;
+    byId('progress').value = stage + Number(solved);
+    byId('score').textContent = score;
+    byId('combo').textContent = combo;
+  }
+
+  function updateSelection() {
+    const [, total] = questions[stage];
+    byId('selection').textContent = `고른 조각 ${selected.size} / 전체 ${total}`;
+  }
+
+  function showQuestion(moveFocus) {
+    const [wanted, total] = questions[stage];
+    selected = new Set();
+    missed = false;
+    solved = false;
+    byId('numerator').textContent = wanted;
+    byId('denominator').textContent = total;
+    byId('fraction').setAttribute('aria-label', `${total}분의 ${wanted}`);
+    byId('whole').textContent = `피자 한 판을 똑같이 ${total}조각으로 나눴어요.`;
+    tray.replaceChildren();
+    for (let i = 0; i < total; i++) {
+      const slice = document.createElement('button');
+      slice.type = 'button';
+      slice.className = 'slice';
+      slice.textContent = '🍕';
+      slice.setAttribute('aria-label', `피자 ${i + 1}번째 조각`);
+      slice.setAttribute('aria-pressed', 'false');
+      slice.addEventListener('click', () => {
+        if (!selected.delete(i)) selected.add(i);
+        slice.setAttribute('aria-pressed', String(selected.has(i)));
+        feedback.textContent = '';
+        updateSelection();
+      });
+      tray.append(slice);
+    }
+    submit.textContent = '주문 확인';
+    feedback.textContent = '';
+    feedback.className = '';
+    updateSelection();
+    updateHud();
+    if (moveFocus) byId('order-title').focus();
+  }
+
+  function celebrate() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const colors = ['#d9366f', '#ffc62f', '#62ca98', '#9458d4'];
+    for (let i = 0; i < 24; i++) {
+      const piece = document.createElement('span');
+      piece.className = 'confetti';
+      piece.style.left = `${2 + Math.random() * 94}%`;
+      piece.style.background = colors[i % colors.length];
+      piece.style.animationDelay = `${Math.random() * 0.45}s`;
+      piece.addEventListener('animationend', () => piece.remove(), { once: true });
+      celebration.append(piece);
+    }
+  }
+
+  submit.addEventListener('click', () => {
+    if (solved) {
+      if (stage + 1 === questions.length) {
+        byId('summary').textContent = `총 ${score}점 · 최고 ${bestCombo} 콤보`;
+        byId('game').hidden = true;
+        byId('result').hidden = false;
+        byId('result-title').focus();
+        celebrate();
+      } else {
+        stage++;
+        showQuestion(true);
+      }
+      return;
+    }
+
+    const [wanted, total] = questions[stage];
+    if (selected.size === 0) {
+      feedback.textContent = '피자 조각을 눌러서 골라 봐요.';
+      return;
+    }
+    if (selected.size !== wanted) {
+      missed = true;
+      combo = 0;
+      updateHud();
+      const hint = selected.size < wanted ? '조금 더 골라' : '고른 조각을 눌러 조금 빼';
+      feedback.textContent = `분수 위 숫자를 봐요. ${hint} 봐요!`;
+      return;
+    }
+
+    solved = true;
+    if (!missed) combo++;
+    bestCombo = Math.max(bestCombo, combo);
+    const bonus = Math.max(0, combo - 1) * 5;
+    score += 10 + bonus;
+    updateHud();
+    for (const slice of tray.children) slice.disabled = true;
+    feedback.className = 'good';
+    feedback.textContent = `정답! ${total}조각 중 ${wanted}조각이에요. +10점${bonus ? ` · 콤보 +${bonus}점` : ''}`;
+    submit.textContent = stage + 1 === questions.length ? '결과 보기 →' : '다음 주문 →';
+  });
+
+  function start(moveFocus) {
+    stage = score = combo = bestCombo = 0;
+    celebration.replaceChildren();
+    byId('result').hidden = true;
+    byId('game').hidden = false;
+    showQuestion(moveFocus);
+  }
+
+  byId('restart').addEventListener('click', () => start(true));
+  start(false);
+</script>
+</body>
+</html>

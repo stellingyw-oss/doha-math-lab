@@ -619,6 +619,15 @@
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
   }
+  .pizza-link{
+    display:flex;align-items:center;gap:12px;min-height:64px;margin:12px 0 4px;padding:9px 14px;
+    border:2px solid #f3bccb;border-radius:18px;background:linear-gradient(110deg,#fff1cb,#ffe3ea);
+    box-shadow:0 3px 0 #f3bccb;color:#772443;text-decoration:none;touch-action:manipulation;
+  }
+  .pizza-link:focus-visible{outline:3px solid var(--navy-2);outline-offset:3px}
+  .pizza-link-icon{font-size:28px}
+  .pizza-link small{display:block;font-size:13px;font-weight:700}
+  .pizza-link-arrow{margin-left:auto;font-size:22px}
 </style>
 </head>
 <body>
@@ -636,6 +645,11 @@
 </div>
 
 <div class="wrap">
+  <a class="pizza-link" href="./pizza-fraction/">
+    <span class="pizza-link-icon" aria-hidden="true">🍕</span>
+    <span><strong>피자 분수 가게</strong><small>피자 조각을 골라 10개 주문을 완성해요</small></span>
+    <span class="pizza-link-arrow" aria-hidden="true">→</span>
+  </a>
   <nav class="tabs" role="tablist" aria-label="실험 고르기">
     <button class="tab active" role="tab" aria-selected="true" data-tab="gcd">
       <span class="ti">🍫</span><span class="tl">최대공약수</span><span class="ts">초콜릿 자르기</span>
